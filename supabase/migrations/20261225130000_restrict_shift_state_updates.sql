@@ -17,3 +17,14 @@ WITH CHECK (
   AND status = 'disponivel'
   AND substituto_id IS NULL
 );
+
+DROP POLICY IF EXISTS "Donos podem atualizar seus plantões" ON public.plantoes;
+CREATE POLICY "Owners can cancel own shifts"
+ON public.plantoes
+FOR UPDATE
+TO authenticated
+USING (auth.uid() = user_id)
+WITH CHECK (
+  auth.uid() = user_id
+  AND status = 'cancelado'
+);
