@@ -16,6 +16,8 @@ interface Profile {
   updated_at: string;
 }
 
+type EditableProfile = Pick<Profile, 'nome' | 'telefone' | 'localizacao' | 'hospital'>;
+
 export const useProfile = () => {
   const { user } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -48,7 +50,7 @@ export const useProfile = () => {
     setLoading(false);
   };
 
-  const updateProfile = async (updates: Partial<Profile>) => {
+  const updateProfile = async (updates: EditableProfile) => {
     if (!user) return { error: 'Não autenticado' };
 
     const { error } = await supabase
@@ -63,23 +65,7 @@ export const useProfile = () => {
     return { error };
   };
 
-  const confirmPayment = async () => {
-    if (!user) return { error: 'Não autenticado' };
 
-    const { error } = await supabase
-      .from('profiles')
-      .update({ 
-        payment_confirmed: true,
-        payment_date: new Date().toISOString()
-      })
-      .eq('user_id', user.id);
 
-    if (!error) {
-      await fetchProfile();
-    }
-
-    return { error };
-  };
-
-  return { profile, loading, fetchProfile, updateProfile, confirmPayment };
+  return { profile, loading, fetchProfile, updateProfile };
 };
