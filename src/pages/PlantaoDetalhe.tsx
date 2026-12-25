@@ -44,10 +44,7 @@ const PlantaoDetalhe = () => {
   const fetchPlantao = async () => {
     const { data, error } = await supabase
       .from('plantoes')
-      .select(`
-        *,
-        profiles:user_id (nome, telefone)
-      `)
+      .select('*')
       .eq('id', id)
       .maybeSingle();
 
@@ -55,7 +52,12 @@ const PlantaoDetalhe = () => {
       toast.error('Plantão não encontrado');
       navigate('/buscar');
     } else {
-      setPlantao(data);
+      const { data: profile } = await supabase
+        .from('public_profiles')
+        .select('nome, telefone')
+        .eq('user_id', data.user_id)
+        .maybeSingle();
+      setPlantao({ ...data, profiles: profile });
     }
     setLoading(false);
   };
