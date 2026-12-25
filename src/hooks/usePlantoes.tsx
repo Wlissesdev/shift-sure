@@ -65,7 +65,7 @@ export const usePlantoes = () => {
       const plantoesWithProfiles: Plantao[] = [];
       for (const plantao of data || []) {
         const { data: profileData } = await supabase
-          .from('profiles')
+          .from('public_profiles')
           .select('nome, telefone')
           .eq('user_id', plantao.user_id)
           .maybeSingle();
@@ -166,7 +166,7 @@ export const usePlantoes = () => {
     const candidaturasWithProfiles: Candidatura[] = [];
     for (const candidatura of data || []) {
       const { data: profileData } = await supabase
-        .from('profiles')
+        .from('public_profiles')
         .select('nome, telefone, hospital')
         .eq('user_id', candidatura.candidato_id)
         .maybeSingle();
@@ -181,27 +181,13 @@ export const usePlantoes = () => {
   };
 
   const aceitarCandidatura = async (candidaturaId: string, plantaoId: string, candidatoId: string) => {
-    // Atualizar candidatura para aceita
-    await supabase
-      .from('candidaturas')
-      .update({ status: 'aceito' })
-      .eq('id', candidaturaId);
-
-    // Rejeitar outras candidaturas
-    await supabase
-      .from('candidaturas')
-      .update({ status: 'rejeitado' })
-      .eq('plantao_id', plantaoId)
-      .neq('id', candidaturaId);
-
-    // Atualizar plantão
-    const { error } = await supabase
-      .from('plantoes')
-      .update({ 
-        status: 'reservado',
-        substituto_id: candidatoId
-      })
-      .eq('id', plantaoId);
+    // Operação transacional no banco: aceita uma candidatura, rejeita as demais
+    // e reserva o plantão sob lock, sem janela para dupla aceitação.
+    const { error } = await supabase.rpc('aceitar_candidatura', {
+      p_candidatura_id: candidaturaId,
+      p_plantao_id: plantaoId,
+      p_candidato_id: candidatoId
+    });
 
     if (!error) {
       await fetchPlantoes();
