@@ -46,23 +46,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     });
 
-    if (!error && data.user) {
-      // Criar perfil
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .insert({
-          user_id: data.user.id,
-          nome: metadata?.nome || '',
-          telefone: metadata?.telefone || '',
-          localizacao: metadata?.localizacao || '',
-          hospital: metadata?.hospital || '',
-          payment_confirmed: false
-        });
+    // The database auth.users trigger creates the profile atomically from user metadata.
+    // The client must not INSERT or set payment/verification flags.
 
-      if (profileError) {
-        console.error('Erro ao criar perfil:', profileError);
-      }
-    }
 
     return { error };
   };
