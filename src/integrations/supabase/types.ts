@@ -144,7 +144,16 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_profiles: {
+        Row: {
+          hospital: string
+          localizacao: string
+          nome: string
+          telefone: string
+          user_id: string
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
