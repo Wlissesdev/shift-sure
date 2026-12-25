@@ -156,7 +156,14 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      aceitar_candidatura: {
+        Args: {
+          p_candidato_id: string
+          p_candidatura_id: string
+          p_plantao_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
